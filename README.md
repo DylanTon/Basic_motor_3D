@@ -1,11 +1,14 @@
-# HueIC Virtual Lab – Clean Redesign
+# HueIC Virtual Lab – Realistic 3D Style
 
-Minimalist motor-drive training MVP: 3D scene, VFD frequency setting, motor pole options, RUN/STOP, ramp and load controls, live numeric values, oscilloscope-style traces and one quick-test explanation.
+Package based on the uploaded professional simulator. It retains its detailed industrial 3D scene, VFD and induction-motor model, browser controls, live simulation, measurement panels, learning/quiz features.
 
-## Deploy to Netlify
-- Push the contents of this folder to a GitHub repository.
-- In Netlify choose Add new site → Import an existing project → GitHub.
-- Build command: leave blank. Publish directory: `.`
-- Deploy site.
+## Files
+- index.html – lab interface
+- style.css – responsive engineering UI
+- main.js – Three.js scene and simulator behavior
+- netlify.toml – deployment configuration
 
-Three.js and OrbitControls load from public CDNs, so internet access is required. The instrument readings and waveforms are simulated, not hardware measurements. The 3D model is a procedural teaching visualization, not a manufacturer CAD model.
+## Deploy
+Extract the ZIP, upload the files inside this project folder to the root of a GitHub repository, connect the repository to Netlify, and deploy using the settings in netlify.toml.
+
+Note: electrical values and charts are simulated for training, not physical measurements.
