@@ -1,31 +1,83 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>HueIC Virtual Lab 3D | VFD – Motor Control</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js"}}</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HueIC Virtual Lab | Industrial Motor Drive</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071321;color:#eaf4ff;font-family:Inter,Segoe UI,Arial,sans-serif}
+header{height:72px;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;background:#0b1d30;border-bottom:1px solid #23415e}
+.brand{font-weight:800;letter-spacing:2px;color:#68c8ff}.brand small{display:block;color:#829db8;font-size:10px;letter-spacing:3px;margin-top:4px}
+.status{border:1px solid #236b5b;color:#64e2bb;background:#092e2b;border-radius:30px;padding:10px 16px;font-size:12px}
+main{padding:22px;max-width:1600px;margin:auto}.title{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px}.title h1{font-size:clamp(24px,3vw,38px);margin:6px 0}.eyebrow{color:#69baff;letter-spacing:3px;font-size:11px;font-weight:700}.sub{color:#8ea9c3}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px}.stage{height:min(70vh,720px);min-height:460px;background:radial-gradient(ellipse at 50% 30%,#203d5a,#071321 70%);border:1px solid #28425d;border-radius:16px;overflow:hidden;position:relative}
+#view{width:100%;height:100%;display:block}.stage-label{position:absolute;top:18px;left:20px;color:#8fb3d4;font-size:11px;letter-spacing:2px;pointer-events:none}.hint{position:absolute;bottom:16px;left:20px;color:#819bb4;font-size:12px;pointer-events:none}
+.panel{background:#0d2034;border:1px solid #28425d;border-radius:16px;padding:20px}.panel h2{margin:5px 0 18px;font-size:22px}.tabs{display:flex;background:#061321;border-radius:9px;padding:4px;margin-bottom:15px}.tabs button{flex:1;border:0;border-radius:7px;background:transparent;color:#8ca8c3;padding:11px;cursor:pointer}.tabs button.active{background:#1c4261;color:#fff}
+.display{background:#062a2a;border:1px solid #1d6d61;border-radius:12px;padding:17px;margin-bottom:18px;color:#54e5c0}.display .brandline{font-size:10px;letter-spacing:2px}.led{font-family:Consolas,monospace;font-size:40px;font-weight:bold;text-shadow:0 0 12px #48e7bb;margin:10px 0}.display-foot{display:flex;justify-content:space-between;font-size:10px;color:#68b9a8}
+label{display:flex;justify-content:space-between;margin:16px 0 8px;color:#a9c0d5;font-size:13px}label b{color:#62dfbd}input[type=range]{width:100%;accent-color:#55d9b6}button.action{width:100%;padding:13px;border:1px solid #31617c;border-radius:9px;background:#173c59;color:#e9f5ff;font-weight:700;cursor:pointer;margin:5px 0}button.run{background:#0b876c;border-color:#18b99a}button.stop{background:#4a2931;border-color:#8e4b59}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}.metric{background:#071827;border:1px solid #203b54;padding:12px;border-radius:9px}.metric span{display:block;color:#829bb3;font-size:10px;margin-bottom:7px}.metric strong{font-size:19px;color:#e4f4ff}.note{font-size:11px;color:#7692ac;line-height:1.5;margin-top:14px}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.stage{height:55vh}.panel{order:2}}@media(max-width:520px){main{padding:12px}.stage{min-height:380px}header{padding:12px}.panel{padding:15px}}
+</style>
 </head>
 <body>
-<div class="app">
-<header class="topbar"><div class="brand"><div class="mark">H</div><div><strong>HUEIC <span>VIRTUAL LAB</span></strong><small>ENGINEERING · ELECTRICAL DRIVES</small></div></div><div class="crumb">PHÒNG THỰC HÀNH <b>/</b> ĐIỀU KHIỂN ĐỘNG CƠ</div><div class="status"><i></i> MÔ PHỎNG TRỰC TUYẾN</div></header>
+<header><div class="brand">HUEIC VIRTUAL LAB<small>ENGINEERING · ELECTRICAL DRIVES</small></div><div class="status">● SIMULATION ONLINE</div></header>
 <main>
-<section class="intro"><div><div class="eyebrow">VIRTUAL TRAINING ENVIRONMENT <span>• LAB 01</span></div><h1>Điều khiển động cơ bằng biến tần</h1><p>Khám phá cấu tạo thiết bị 3D · Thực hiện vận hành · Quan sát đáp ứng tốc độ</p></div><div class="intro-actions"><button id="homeView" class="ghost">⌂ Góc nhìn chuẩn</button><button id="explode" class="ghost">◈ Khám phá cấu tạo</button></div></section>
-<section class="workspace"><div class="viewport"><div class="viewport-head"><span><b>01</b> / THIẾT BỊ THỰC HÀNH</span><span class="drag-hint">KÉO CHUỘT ĐỂ XOAY · SCROLL ĐỂ ZOOM</span></div><canvas id="scene"></canvas><div class="scene-label label-vfd"><span>VFD-01</span><b>BIẾN TẦN</b></div><div class="scene-label label-motor"><span>M1</span><b>ĐỘNG CƠ KĐB 3 PHA</b><small>4 CỰC · 1.5 kW</small></div><div class="scene-footer"><span><i class="live-dot"></i> REAL-TIME 3D</span><span>THREE.JS · WEBGL</span></div><div id="loading">Đang khởi tạo mô hình 3D…</div></div>
-<aside class="control"><div class="panel-title"><div><small>CONTROL PANEL</small><h2>Trạm điều khiển</h2></div><span class="badge" id="runBadge">STOPPED</span></div><div class="device-tabs"><button class="active" data-device="vfd">▣ Biến tần</button><button data-device="motor">◉ Động cơ</button></div>
-<div class="vfd-display"><div class="display-top">HUEIC DRIVE <span>● READY</span></div><div class="display-main"><strong id="displayHz">00.0</strong><span>Hz</span></div><div class="display-bottom"><span>OUTPUT FREQUENCY</span><span id="displayRpm">0 RPM</span></div></div>
-<div class="control-row"><label>Tần số đặt <b id="freqValue">35.0 Hz</b></label><input id="frequency" type="range" min="0" max="100" value="35" step="0.5"><div class="range-ticks"><span>0 Hz</span><span>25 Hz</span><span>50 Hz</span></div></div>
-<div class="quick"><button data-hz="15">15 Hz</button><button data-hz="25">25 Hz</button><button data-hz="35" class="selected">35 Hz</button><button data-hz="50">50 Hz</button></div>
-<div class="settings"><label>Ramp tăng/giảm tần số <b><span id="rampValue">10</span> Hz/s</b><input id="ramp" type="range" min="2" max="50" value="10"></label><label>Mô-men tải <b><span id="loadValue">4</span> N·m</b><input id="load" type="range" min="0" max="18" value="4"></label><label>Quán tính trục <b><span id="inertiaValue">0.15</span> kg·m²</b><input id="inertia" type="range" min="0.05" max="0.5" step="0.05" value="0.15"></label><label>Số cực động cơ <select id="poles"><option value="2">2 cực</option><option value="4" selected>4 cực</option><option value="6">6 cực</option></select></label></div>
-<div class="actions"><button id="start" class="start">▶ Khởi động động cơ</button><button id="stop" class="stop">■ Dừng / coast</button><button id="trip" class="stop secondary">⚠ Mô phỏng lỗi drive</button><button id="resetTrip" class="ghost small">Reset trip</button></div>
-<div class="measure"><div><small>TỐC ĐỘ THỰC</small><strong><span id="rpm">0</span><em>rpm</em></strong></div><div><small>DÒNG ĐIỆN MÔ PHỎNG</small><strong><span id="amps">0.0</span><em>A</em></strong></div><div><small>ĐIỆN ÁP NGUỒN</small><strong><span id="volts">0</span><em>V</em></strong></div></div>
-<div class="note"><span>ⓘ</span><p>Mô hình đào tạo minh họa. Tốc độ lý tưởng tính theo <b>n = 120f / p</b> (động cơ 4 cực); số liệu điện là giá trị mô phỏng, không thay thế đo kiểm thiết bị thật.</p></div>
-<div class="panel-bottom"><span>LAB MODULE</span><b>VFD → 3-PHASE INDUCTION MOTOR</b></div></aside></section>
-<section class="lab-tabs"><nav class="tabbar"><button class="tab active" data-tab="measurements">02 / Đồ thị & đo lường</button><button class="tab" data-tab="experiments">03 / Thí nghiệm</button><button class="tab" data-tab="learn">04 / Học tập & đánh giá</button></nav>
-<div class="tab-content active" id="measurements"><div class="metrics-grid"><article class="metric-card"><small>TẦN SỐ ĐẦU RA</small><strong id="metricHz">0.0 <em>Hz</em></strong><p>Giá trị đặt sau bộ giới hạn ramp</p></article><article class="metric-card"><small>TỐC ĐỘ ĐỒNG BỘ</small><strong id="metricSync">0 <em>rpm</em></strong><p>nₛ = 120f / P</p></article><article class="metric-card"><small>TỐC ĐỘ TRỤC</small><strong id="metricShaft">0 <em>rpm</em></strong><p>Vận tốc cơ có trượt và quán tính</p></article><article class="metric-card"><small>MÔ-MEN ĐỘNG CƠ</small><strong id="metricTorque">0.0 <em>N·m</em></strong><p>Mô hình tải và giới hạn mô-men</p></article></div><div class="chart-card"><div class="chart-head"><div><small>LIVE TREND</small><h3>Tần số đặt & tốc độ trục theo thời gian</h3></div><button id="clearChart" class="ghost small">Xóa dữ liệu</button></div><canvas id="trend" width="1000" height="280"></canvas><div class="legend"><span class="cyan">● Tần số (Hz)</span><span class="green">● Tốc độ trục (rpm)</span></div></div><div class="scope-card"><div><small>MODEL & ASSUMPTIONS</small><h3>Mô hình V/f vô hướng – động cơ KĐB 3 pha</h3><p>Biến tần tạo điện áp cơ bản tỷ lệ với tần số dưới tần số định mức. Tốc độ rotor bám tốc độ trường quay với độ trượt phụ thuộc tải; tăng quán tính hoặc tăng tải làm đáp ứng chậm hơn.</p><code>nₛ = 120f/P · n = (1 − s)nₛ · J·dω/dt = Tₑ − Tₗ − Bω</code><p class="disclaimer">Mô phỏng giáo dục dạng mô hình trung bình; không mô phỏng chuyển mạch IGBT theo từng chu kỳ, bão hòa từ, nhiệt hay kiểm định thiết bị thật.</p></div></div></div>
-<div class="tab-content" id="experiments"><div class="experiment-grid"><button class="experiment" data-exp="base"><span>01</span><b>Tăng tốc đến 50 Hz</b><p>Khởi động với ramp 10 Hz/s và quan sát tốc độ ổn định.</p><em>START SCENARIO →</em></button><button class="experiment" data-exp="fan"><span>02</span><b>Tải quạt ở 25 Hz</b><p>Khảo sát tải mô-men bậc hai theo tốc độ.</p><em>START SCENARIO →</em></button><button class="experiment" data-exp="field"><span>03</span><b>Vùng trên định mức 80 Hz</b><p>Quan sát điện áp giới hạn và suy giảm mô-men vùng yếu từ.</p><em>START SCENARIO →</em></button><button class="experiment" data-exp="inertia"><span>04</span><b>Ramp nhanh, quán tính lớn</b><p>So sánh tần số điện và tốc độ cơ khi tăng tốc nhanh.</p><em>START SCENARIO →</em></button></div><div class="event-log"><h3>Nhật ký vận hành</h3><div id="eventLog">[SYSTEM] Lab sẵn sàng. Chọn một kịch bản để bắt đầu.</div><button id="copyReport" class="ghost small">Sao chép báo cáo lượt chạy</button></div></div>
-<div class="tab-content" id="learn"><div class="lesson-grid"><article><span>LESSON 01</span><h3>Precharge & DC link</h3><p>Điện trở precharge hạn chế dòng nạp ban đầu cho tụ DC-link trước khi bypass đóng.</p></article><article><span>LESSON 02</span><h3>Quan hệ V/f</h3><p>Dưới tần số cơ bản, điện áp tăng gần tỷ lệ tần số để duy trì từ thông.</p></article><article><span>LESSON 03</span><h3>PWM & điện áp đầu ra</h3><p>PWM là chuỗi xung đóng cắt; điện áp cơ bản được hình thành từ điều chế.</p></article><article><span>LESSON 04</span><h3>Slip & năng lượng hãm</h3><p>Rotor không đồng bộ với trường quay; cầu diode không trả năng lượng về lưới.</p></article></div><div class="quiz"><h3>Kiểm tra nhanh</h3><p>Động cơ 4 cực chạy ở tần số 25 Hz có tốc độ đồng bộ bằng bao nhiêu?</p><button data-answer="wrong">600 rpm</button><button data-answer="correct">750 rpm</button><button data-answer="wrong">1500 rpm</button><strong id="quizResult"></strong></div></div></section>
-<section class="learning"><div class="learn-head"><div><div class="eyebrow">LEARNING OBJECTIVES</div><h2>Bài thực hành 01 · Điều chỉnh tốc độ</h2></div><span class="duration">⏱ 15–20 PHÚT</span></div><div class="steps"><article><span>01</span><b>Nhận diện thiết bị</b><p>Quan sát biến tần, động cơ và các bộ phận chính trong mô hình 3D.</p></article><article><span>02</span><b>Thiết lập tần số</b><p>Chọn tần số đặt từ 0–50 Hz trên bảng điều khiển biến tần ảo.</p></article><article><span>03</span><b>Vận hành & quan sát</b><p>Khởi động động cơ, theo dõi tốc độ rotor và các thông số đầu ra.</p></article><article><span>04</span><b>Đánh giá kết quả</b><p>So sánh tốc độ ở các tần số khác nhau và giải thích quan hệ tuyến tính.</p></article></div></section>
-<footer><span>TRƯỜNG CAO ĐẲNG CÔNG NGHIỆP HUẾ · HUEIC</span><span>VIRTUAL LAB 3D · DEMO 01</span></footer>
-</main></div><script type="module" src="main.js"></script></body></html>
+<div class="title"><div><div class="eyebrow">VIRTUAL TRAINING ENVIRONMENT · LAB 01</div><h1>Điều khiển động cơ bằng biến tần</h1><div class="sub">Mô hình thiết bị công nghiệp 3D · Vận hành · Quan sát đáp ứng tốc độ</div></div></div>
+<div class="layout">
+<section class="stage"><canvas id="view"></canvas><div class="stage-label">INDUSTRIAL DRIVE SETUP · 3D</div><div class="hint">Kéo chuột để xoay · Cuộn để zoom · Click RUN để vận hành</div></section>
+<aside class="panel"><div class="eyebrow">CONTROL PANEL</div><h2>Trạm điều khiển</h2>
+<div class="tabs"><button class="active">▣ Biến tần</button><button>◉ Động cơ</button></div>
+<div class="display"><div class="brandline">HUEIC DRIVE · STATUS <span id="driveStatus" style="float:right">READY</span></div><div class="led"><span id="ledFreq">00.0</span><small style="font-size:16px"> Hz</small></div><div class="display-foot"><span>OUTPUT FREQUENCY</span><span id="ledRpm">0 RPM</span></div></div>
+<label>Tần số đặt <b id="freqVal">35.0 Hz</b></label><input id="freq" type="range" min="0" max="50" value="35" step=".5">
+<div style="display:flex;gap:8px"><button class="action run" id="run">▶ RUN</button><button class="action stop" id="stop">■ STOP</button></div>
+<label>Thời gian tăng tốc <b id="rampVal">3.0 s</b></label><input id="ramp" type="range" min="1" max="10" value="3" step=".5">
+<label>Mô-men tải <b id="loadVal">35%</b></label><input id="load" type="range" min="0" max="100" value="35">
+<div class="metrics"><div class="metric"><span>TỐC ĐỘ ROTOR</span><strong id="rpm">0 rpm</strong></div><div class="metric"><span>DÒNG ĐIỆN</span><strong id="amps">0.0 A</strong></div><div class="metric"><span>MÔ-MEN ƯỚC TÍNH</span><strong id="torque">0.0 Nm</strong></div><div class="metric"><span>ĐIỆN ÁP ĐẦU RA</span><strong id="volts">0 V</strong></div></div>
+<div class="note">Mô phỏng giáo dục dựa trên đặc tính động cơ không đồng bộ 3 pha, 4 cực. Thông số là giá trị mô hình, không phải dữ liệu đo từ thiết bị vật lý.</div></aside>
+</div></main>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const canvas=document.querySelector('#view'), scene=new THREE.Scene();scene.background=new THREE.Color('#0a1928');
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(5.2,3.8,7.2);camera.lookAt(0,1,0);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;
+scene.add(new THREE.HemisphereLight(0xb9d9ff,0x253344,2));const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(4,7,5);key.castShadow=true;scene.add(key);const rim=new THREE.PointLight(0x39aaff,45);rim.position.set(-4,3,-2);scene.add(rim);
+const mat=(c,m=0,r=.45)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+const blue=mat('#263b52',.65,.3), dark=mat('#121c27',.45,.35), alu=mat('#8b9ba8',.75,.28), steel=mat('#b7c4cd',.85,.2), copper=mat('#b86a2b',.7,.3), black=mat('#111820',.2,.65), green=mat('#14d8a0',.2,.3);
+function box(parent,w,h,d,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cyl(parent,r1,r2,len,m,x,y,z,axis='x',segments=48){let o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,segments),m);o.rotation.z=axis==='x'?Math.PI/2:0;o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+const floor=box(scene,12,.12,9,mat('#14283b',.2,.7),0,-.08,0);
+const bench=box(scene,4.6,.16,1.65,blue,0,.75,0);for(let x of [-2,2])for(let z of [-.58,.58])box(scene,.13,.72,.13,dark,x,.35,z);
+// VFD housing, facing camera at z-front
+const vfd=new THREE.Group();vfd.position.set(-1.15,1.72,.0);scene.add(vfd);
+box(vfd,.75,1.2,.38,blue,0,0,0);box(vfd,.58,.95,.08,dark,0,.02,.22);box(vfd,.46,.22,.05,black,0,.42,.27);
+const screenMat=new THREE.MeshBasicMaterial({color:'#25e5b6'});let screen=box(vfd,.32,.12,.018,screenMat,0,.42,.305);
+for(let i=0;i<3;i++)box(vfd,.1,.055,.035,mat(['#19b88d','#d3a33b','#d84b5b'][i]),-.13+i*.13,.17,.29);
+cyl(vfd,.09,.09,.06,alu,0,-.02,.3,'z',32);for(let i=0;i<8;i++)box(vfd,.045,.025,.025,alu,-.22+i*.063,-.27,.29);
+for(let x of [-.22,.22])for(let y of [-.53,.53])cyl(vfd,.025,.025,.08,steel,x,y,.22,'z',16);
+// motor shell, oriented shaft along x
+const motor=new THREE.Group();motor.position.set(1.15,1.28,0);scene.add(motor);
+cyl(motor,.53,.53,1.15,alu,0,0,0);cyl(motor,.55,.55,.1,blue,-.52,0,0);cyl(motor,.52,.52,.1,alu,.52,0,0);
+for(let i=0;i<24;i++){let a=i*Math.PI*2/24;let fin=box(motor,.88,.035,.06,steel,0,Math.cos(a)*.55,Math.sin(a)*.55);fin.rotation.x=a;}
+box(motor,.45,.25,.42,blue,0,.62,0);box(motor,.38,.04,.34,alu,0,.76,0);
+box(motor,.25,.1,.3,dark,-.2,.66,.22);for(let i=0;i<6;i++)box(motor,.03,.08,.03,copper,-.28+i*.07,.67,.39);
+const rotating=new THREE.Group();motor.add(rotating);cyl(rotating,.31,.31,.72,dark,0,0,0);cyl(rotating,.23,.23,.58,copper,0,0,0);cyl(rotating,.15,.15,1.45,steel,.42,0,0);
+cyl(rotating,.19,.19,.12,alu,.78,0,0);cyl(rotating,.16,.16,.12,dark,.88,0,0);
+const fan=new THREE.Group();motor.add(fan);fan.position.set(-.66,0,0);cyl(fan,.28,.28,.08,dark,0,0,0);for(let i=0;i<8;i++){let blade=box(fan,.08,.27,.035,alu,0,.15,0);blade.rotation.x=i*Math.PI/4;blade.rotation.z=.2;}
+const cover=cyl(motor,.4,.4,.1,dark,-.76,0,0);cover.material=dark;
+// cables from VFD toward motor
+for(let j=0;j<3;j++){let curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.8,1.15,.28+j*.05),new THREE.Vector3(-.45,.85,.45+j*.05),new THREE.Vector3(.25,.85,.45+j*.05),new THREE.Vector3(.65,1.15,.3+j*.05)]);scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve,30,.025,8,false),mat(['#222d39','#303b47','#424d58'][j],.2,.4)));}
+let running=false,targetHz=35,actualHz=0,load=35,ramp=3,rotSpeed=0,angle=0,last=performance.now();
+const freq=document.querySelector('#freq'),rampInput=document.querySelector('#ramp'),loadInput=document.querySelector('#load');
+freq.oninput=()=>{targetHz=+freq.value;document.querySelector('#freqVal').textContent=targetHz.toFixed(1)+' Hz'};
+rampInput.oninput=()=>{ramp=+rampInput.value;document.querySelector('#rampVal').textContent=ramp.toFixed(1)+' s'};
+loadInput.oninput=()=>{load=+loadInput.value;document.querySelector('#loadVal').textContent=load+'%'};
+document.querySelector('#run').onclick=()=>{running=true;document.querySelector('#driveStatus').textContent='RUN'};
+document.querySelector('#stop').onclick=()=>{running=false;targetHz=0;freq.value=0;document.querySelector('#freqVal').textContent='0.0 Hz';document.querySelector('#driveStatus').textContent='STOP'};
+let dragging=false,px=0,py=0,theta=Math.atan2(camera.position.x,camera.position.z),phi=.48,dist=9;
+canvas.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointermove',e=>{if(!dragging)return;theta-=(e.clientX-px)*.006;phi=Math.max(.15,Math.min(1.35,phi+(e.clientY-py)*.004));px=e.clientX;py=e.clientY;});canvas.addEventListener('wheel',e=>{dist=Math.max(5,Math.min(15,dist+e.deltaY*.008));e.preventDefault()},{passive:false});
+function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
+function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.05);last=now;let desired=running?+freq.value:0;actualHz+=(desired-actualHz)*Math.min(1,dt/Math.max(.1,ramp));let rpm=(actualHz*120/4)*(1-.035);rotSpeed=rpm*Math.PI*2/60;angle+=rotSpeed*dt;rotating.rotation.x=angle;fan.rotation.x=angle;
+let amps=actualHz>0?1.8+load*.045+actualHz*.035:0,torque=actualHz>0?8.5*load/100:0,volts=actualHz*8;
+document.querySelector('#ledFreq').textContent=actualHz.toFixed(1).padStart(4,'0');document.querySelector('#ledRpm').textContent=Math.round(rpm)+' RPM';document.querySelector('#rpm').textContent=Math.round(rpm)+' rpm';document.querySelector('#amps').textContent=amps.toFixed(1)+' A';document.querySelector('#torque').textContent=torque.toFixed(1)+' Nm';document.querySelector('#volts').textContent=Math.round(volts)+' V';
+camera.position.set(Math.sin(theta)*dist,2.5+Math.sin(phi)*dist*.35,Math.cos(theta)*dist);camera.lookAt(0,1.2,0);renderer.render(scene,camera)}requestAnimationFrame(animate);
+</script>
+</body></html>

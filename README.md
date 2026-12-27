@@ -1,15 +1,20 @@
-# HueIC Virtual Lab 3D – Motor Drive Pro MVP
+# HueIC Virtual Lab — Industrial Realistic MVP
 
-## Deploy to Netlify (no build command required)
-1. Upload the contents of this folder to a GitHub repository (keep `index.html`, `main.js`, `style.css`, and `netlify.toml` at repository root).
+## Deploy to Netlify
+This is a static website. No npm build step is required.
+1. Upload the contents of this folder to a GitHub repository (include `index.html` and `netlify.toml`).
 2. In Netlify, import the repository.
-3. Build command: leave blank.
-4. Publish directory: `.`
-5. Deploy.
+3. Build command: leave blank. Publish directory: `.`.
+4. Deploy.
 
-The 3D engine is loaded from jsDelivr CDN, so the site needs internet access in the browser. This demo uses procedural Three.js geometry (detailed VFD and induction motor), not a photorealistic CAD/Blender asset. Simulation values are illustrative, not validated electrical measurements.
+Three.js is loaded from unpkg via Import Map. The browser must have internet access to load the 3D engine.
 
-Controls: drag to orbit, scroll to zoom, click equipment, slider / presets to set 0–50 Hz, Start/Stop, Home view, Explore construction.
+## Features
+- Industrial-style VFD and 3-phase induction motor 3D scene
+- Orbit/zoom camera controls by drag and wheel
+- RUN/STOP controls, 0–50 Hz setpoint, ramp and load controls
+- Live VFD display and simulated RPM/current/torque/voltage readouts
+- Motor rotor, shaft and cooling fan animated during operation
 
-## Fix for browser error 'Failed to resolve module specifier three'
-The index.html now includes an Import Map mapping the bare specifier `three` used internally by OrbitControls to the Three.js 0.161.0 module URL. Keep the import map in the HTML head before main.js is loaded as a module.
+## Important
+Educational visual simulation only; readings are model-generated, not actual instrument measurements. This MVP uses procedural geometry, not a manufacturer CAD model. Replace the geometry with licensed/owned GLB assets for photorealistic equipment.
