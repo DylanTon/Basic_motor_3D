@@ -1,42 +1,25 @@
 <!doctype html>
 <html lang="vi">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#061a34" />
-    <meta name="description" content="HueIC Virtual Lab 3D - phòng thực hành điện công nghiệp ảo, mô phỏng điều khiển động cơ bằng biến tần." />
-    <title>HueIC Virtual Lab 3D | Điện công nghiệp</title>
-  </head>
-  <body>
-    <div id="app">
-      <header class="topbar">
-        <div class="brand"><div class="brand-mark">H</div><div><strong>HUEIC <span>VIRTUAL LAB 3D</span></strong><small>PHÒNG THỰC HÀNH ĐIỆN CÔNG NGHIỆP ẢO</small></div></div>
-        <div class="top-actions"><span class="live-dot"></span><span>SIMULATION MODE</span><button id="helpBtn" class="ghost-btn">Hướng dẫn</button></div>
-      </header>
-      <main class="workspace">
-        <section class="scene-wrap">
-          <div class="scene-heading"><div><span class="eyebrow">VIRTUAL TRAINING ENVIRONMENT</span><h1>Phòng điều khiển động cơ</h1><p>Khám phá phòng 3D · Chọn thiết bị để thao tác</p></div><div class="scene-badge">● MÔ PHỎNG TRỰC TUYẾN</div></div>
-          <div id="scene-container"><div class="loading">Đang khởi tạo phòng thực hành 3D…</div></div>
-          <div class="scene-tools"><button id="resetView">↺ Góc nhìn ban đầu</button><button id="walkMode">⌖ Di chuyển trong phòng</button><span id="walkHint">Chuột trái: xoay · Cuộn: zoom · Click thiết bị: chọn</span></div>
-          <div class="legend"><span><i class="legend-blue"></i> Tủ biến tần</span><span><i class="legend-orange"></i> Động cơ 3 pha</span><span><i class="legend-green"></i> Thiết bị đang hoạt động</span></div>
-        </section>
-        <aside class="side-panel">
-          <div class="panel-tabs"><button class="tab active" data-tab="control">Điều khiển</button><button class="tab" data-tab="info">Thông tin thiết bị</button></div>
-          <div id="controlTab" class="panel-content">
-            <div class="equipment-title"><div class="equipment-icon">ϟ</div><div><span class="eyebrow">TRẠM THỰC HÀNH 01</span><h2>Điều khiển động cơ</h2><small>Biến tần · Động cơ không đồng bộ 3 pha</small></div></div>
-            <div class="status-row"><span>Trạng thái hệ thống</span><strong id="statusLabel" class="status stopped">● ĐANG DỪNG</strong></div>
-            <div class="control-card"><div class="card-title"><span>Biến tần</span><span class="device-tag">VFD-01</span></div><div class="digital-display"><small>OUTPUT FREQUENCY</small><div><strong id="freqDisplay">0.0</strong><span>Hz</span></div><small id="vfdState">READY · 0.0 Hz</small></div><label for="frequency">Tần số đặt <b><span id="freqValue">0</span> Hz</b></label><input id="frequency" type="range" min="0" max="50" step="0.5" value="0"/><div class="range-labels"><span>0 Hz</span><span>25 Hz</span><span>50 Hz</span></div><div class="preset-row"><button data-freq="15">15 Hz</button><button data-freq="25">25 Hz</button><button data-freq="35">35 Hz</button><button data-freq="50">50 Hz</button></div></div>
-            <div class="run-controls"><button id="startBtn" class="start-btn">▶ KHỞI ĐỘNG</button><button id="stopBtn" class="stop-btn" disabled>■ DỪNG</button></div>
-            <div class="metrics"><div><small>Tốc độ mô phỏng</small><strong id="rpm">0 <em>rpm</em></strong></div><div><small>Dòng điện ước tính</small><strong id="current">0.0 <em>A</em></strong></div><div><small>Điện áp đầu ra</small><strong id="voltage">0 <em>V</em></strong></div></div>
-            <div class="tip"><span>ⓘ</span><p>Mô hình minh họa động cơ 4 cực: tốc độ đồng bộ <b>n = 30 × f</b>. Dòng điện và điện áp là giá trị mô phỏng, không phải dữ liệu thiết bị thực.</p></div>
-          </div>
-          <div id="infoTab" class="panel-content hidden"><div class="info-card"><span class="eyebrow">THIẾT BỊ ĐANG CHỌN</span><h2 id="selectedName">Biến tần VFD-01</h2><p id="selectedDesc">Thiết bị điều chỉnh tần số và điện áp cấp cho động cơ không đồng bộ ba pha.</p><div class="spec-list"><div><span>Mã thiết bị</span><b id="selectedCode">VFD-01</b></div><div><span>Ứng dụng</span><b id="selectedUse">Điều khiển tốc độ</b></div><div><span>Thao tác</span><b id="selectedAction">Chọn tần số, Start / Stop</b></div></div><button class="primary-wide" id="goControl">Mở bảng điều khiển</button></div><div class="info-card"><span class="eyebrow">MỤC TIÊU BÀI HỌC</span><ul><li>Nhận biết biến tần và động cơ.</li><li>Thay đổi tần số đầu ra.</li><li>Quan sát quan hệ tần số – tốc độ.</li><li>Thực hiện khởi động và dừng an toàn.</li></ul></div></div>
-          <div class="panel-footer"><span>HUEIC · DIGITAL TVET</span><span>DEMO v1.0</span></div>
-        </aside>
-      </main>
-      <footer class="bottom-note"><span>© Trường Cao đẳng Công nghiệp Huế · HueIC Virtual Lab</span><span>Prototype phục vụ đào tạo và phát triển</span></footer>
-      <div id="helpModal" class="modal hidden"><div class="modal-box"><button id="closeHelp" class="modal-close">×</button><span class="eyebrow">QUICK GUIDE</span><h2>Hướng dẫn sử dụng phòng 3D</h2><ul><li><b>Khám phá:</b> kéo chuột để xoay góc nhìn, cuộn để zoom, nhấn nút góc nhìn ban đầu để reset.</li><li><b>Chọn thiết bị:</b> click vào tủ biến tần hoặc động cơ trong không gian 3D.</li><li><b>Thực hành:</b> đặt tần số từ 0–50 Hz, nhấn Khởi động và quan sát tốc độ rotor.</li><li><b>Di chuyển:</b> chọn “Di chuyển trong phòng”, click vào vùng 3D để khóa chuột; dùng WASD và chuột. Nhấn ESC để thoát.</li><li><b>Lưu ý:</b> đây là mô phỏng nguyên lý, chưa kết nối với thiết bị điện thật.</li></ul><button id="closeHelp2" class="primary-wide">Đã hiểu</button></div></div>
-    </div>
-    <script type="module" src="/src/main.js"></script>
-  </body>
-</html>
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>HueIC Virtual Lab 3D | VFD – Motor Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+<header class="topbar"><div class="brand"><div class="mark">H</div><div><strong>HUEIC <span>VIRTUAL LAB</span></strong><small>ENGINEERING · ELECTRICAL DRIVES</small></div></div><div class="crumb">PHÒNG THỰC HÀNH <b>/</b> ĐIỀU KHIỂN ĐỘNG CƠ</div><div class="status"><i></i> MÔ PHỎNG TRỰC TUYẾN</div></header>
+<main>
+<section class="intro"><div><div class="eyebrow">VIRTUAL TRAINING ENVIRONMENT <span>• LAB 01</span></div><h1>Điều khiển động cơ bằng biến tần</h1><p>Khám phá cấu tạo thiết bị 3D · Thực hiện vận hành · Quan sát đáp ứng tốc độ</p></div><div class="intro-actions"><button id="homeView" class="ghost">⌂ Góc nhìn chuẩn</button><button id="explode" class="ghost">◈ Khám phá cấu tạo</button></div></section>
+<section class="workspace"><div class="viewport"><div class="viewport-head"><span><b>01</b> / THIẾT BỊ THỰC HÀNH</span><span class="drag-hint">KÉO CHUỘT ĐỂ XOAY · SCROLL ĐỂ ZOOM</span></div><canvas id="scene"></canvas><div class="scene-label label-vfd"><span>VFD-01</span><b>BIẾN TẦN</b></div><div class="scene-label label-motor"><span>M1</span><b>ĐỘNG CƠ KĐB 3 PHA</b><small>4 CỰC · 1.5 kW</small></div><div class="scene-footer"><span><i class="live-dot"></i> REAL-TIME 3D</span><span>THREE.JS · WEBGL</span></div><div id="loading">Đang khởi tạo mô hình 3D…</div></div>
+<aside class="control"><div class="panel-title"><div><small>CONTROL PANEL</small><h2>Trạm điều khiển</h2></div><span class="badge" id="runBadge">STOPPED</span></div><div class="device-tabs"><button class="active" data-device="vfd">▣ Biến tần</button><button data-device="motor">◉ Động cơ</button></div>
+<div class="vfd-display"><div class="display-top">HUEIC DRIVE <span>● READY</span></div><div class="display-main"><strong id="displayHz">00.0</strong><span>Hz</span></div><div class="display-bottom"><span>OUTPUT FREQUENCY</span><span id="displayRpm">0 RPM</span></div></div>
+<div class="control-row"><label>Tần số đặt <b id="freqValue">35.0 Hz</b></label><input id="frequency" type="range" min="0" max="50" value="35" step="0.5"><div class="range-ticks"><span>0 Hz</span><span>25 Hz</span><span>50 Hz</span></div></div>
+<div class="quick"><button data-hz="15">15 Hz</button><button data-hz="25">25 Hz</button><button data-hz="35" class="selected">35 Hz</button><button data-hz="50">50 Hz</button></div>
+<div class="actions"><button id="start" class="start">▶ Khởi động động cơ</button><button id="stop" class="stop">■ Dừng động cơ</button></div>
+<div class="measure"><div><small>TỐC ĐỘ THỰC</small><strong><span id="rpm">0</span><em>rpm</em></strong></div><div><small>DÒNG ĐIỆN MÔ PHỎNG</small><strong><span id="amps">0.0</span><em>A</em></strong></div><div><small>ĐIỆN ÁP NGUỒN</small><strong><span id="volts">0</span><em>V</em></strong></div></div>
+<div class="note"><span>ⓘ</span><p>Mô hình đào tạo minh họa. Tốc độ lý tưởng tính theo <b>n = 120f / p</b> (động cơ 4 cực); số liệu điện là giá trị mô phỏng, không thay thế đo kiểm thiết bị thật.</p></div>
+<div class="panel-bottom"><span>LAB MODULE</span><b>VFD → 3-PHASE INDUCTION MOTOR</b></div></aside></section>
+<section class="learning"><div class="learn-head"><div><div class="eyebrow">LEARNING OBJECTIVES</div><h2>Bài thực hành 01 · Điều chỉnh tốc độ</h2></div><span class="duration">⏱ 15–20 PHÚT</span></div><div class="steps"><article><span>01</span><b>Nhận diện thiết bị</b><p>Quan sát biến tần, động cơ và các bộ phận chính trong mô hình 3D.</p></article><article><span>02</span><b>Thiết lập tần số</b><p>Chọn tần số đặt từ 0–50 Hz trên bảng điều khiển biến tần ảo.</p></article><article><span>03</span><b>Vận hành & quan sát</b><p>Khởi động động cơ, theo dõi tốc độ rotor và các thông số đầu ra.</p></article><article><span>04</span><b>Đánh giá kết quả</b><p>So sánh tốc độ ở các tần số khác nhau và giải thích quan hệ tuyến tính.</p></article></div></section>
+<footer><span>TRƯỜNG CAO ĐẲNG CÔNG NGHIỆP HUẾ · HUEIC</span><span>VIRTUAL LAB 3D · DEMO 01</span></footer>
+</main></div><script type="module" src="main.js"></script></body></html>
